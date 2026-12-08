@@ -1,0 +1,26 @@
+---
+- name: Check Python installation using Chocolatey
+  hosts: windows
+  gather_facts: false
+
+  tasks:
+
+    - name: Check Chocolatey Python package
+      chocolatey.chocolatey.win_chocolatey_facts:
+
+    - name: Display Python installation status
+      ansible.builtin.debug:
+        msg: >-
+          {% set python_packages = ansible_facts.packages
+          | dict2items
+          | selectattr('key', 'match', '^python([0-9.]*)$')
+          | list %}
+          {% if python_packages | length > 0 %}
+          Python is installed through Chocolatey.
+          {% for package in python_packages %}
+          Package: {{ package.key }}
+          Version: {{ package.value | map(attribute='version') | join(', ') }}
+          {% endfor %}
+          {% else %}
+          Python is NOT installed through Chocolatey.
+          {% endif %}
