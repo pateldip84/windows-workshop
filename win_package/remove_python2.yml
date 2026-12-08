@@ -1,0 +1,31 @@
+---
+- name: Uninstall Python 3.14.0
+  hosts: windows
+  gather_facts: false
+
+  tasks:
+
+    - name: Check Python installation
+      ansible.windows.win_stat:
+        path: 'C:\Program Files\Python314\python.exe'
+      register: python_installed
+
+    - name: Uninstall Python 3.14.0
+      ansible.windows.win_command:
+        cmd: '"C:\Program Files\Python314\uninstall.exe" /quiet'
+      when: python_installed.stat.exists
+      register: uninstall_result
+
+    - name: Verify Python removal
+      ansible.windows.win_stat:
+        path: 'C:\Program Files\Python314\python.exe'
+      register: python_removed
+
+    - name: Display uninstall status
+      ansible.builtin.debug:
+        msg: >-
+          {% if not python_removed.stat.exists %}
+          Python 3.14.0 has been successfully removed.
+          {% else %}
+          Python 3.14.0 is still present.
+          {% endif %}
