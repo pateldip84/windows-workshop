@@ -1,39 +1,47 @@
+
 ---
-- name: Discover All Python versions known to Chocolatey
+- name: Discover Python versions using Chocolatey
   hosts: windows
   gather_facts: false
 
   tasks:
 
-    - name: Gather Chocolatey package facts
-      chocolatey.chocolatey.win_chocolatey_facts:
+    - name: Retrieve installed Chocolatey packages
+      ansible.windows.win_command: choco list --limit-output
+      register: choco_packages
+      changed_when: false
 
     - name: Identify Python packages
       ansible.builtin.set_fact:
         python_packages: >-
           {{
-            ansible_facts.packages
-            | dict2items
-            | selectattr('key', 'match', '^python([0-9.]*)$')
+            choco_packages.stdout_lines
+            | default([])
+            | select('match', '(?i)^python([0-9.]*(\.install)?)?\|')
             | list
           }}
 
-    - name: Display Python installations
+    - name: Display Python installation report
       ansible.builtin.debug:
         msg: |
-          Python installation report
+          =====================================
+          Python Installation Report
+          =====================================
 
           {% if python_packages | length > 0 %}
+
+          Python is installed through Chocolatey.
+
           Total Python packages found: {{ python_packages | length }}
 
           {% for package in python_packages %}
-          Package: {{ package.key }}
-          Installed Version(s):
-          {% for version in package.value %}
-          - {{ version.version }}
+          Package Name: {{ package.split('|')[0] }}
+          Installed Version: {{ package.split('|')[1] }}
+          -------------------------------------
           {% endfor %}
 
-          {% endfor %}
           {% else %}
+
           Python is NOT installed through Chocolatey.
+
           {% endif %}
