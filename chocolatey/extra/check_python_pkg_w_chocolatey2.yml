@@ -1,5 +1,5 @@
 ---
-- name: Discover Python versions using Chocolatey
+- name: Discover All Python versions known to Chocolatey
   hosts: windows
   gather_facts: false
 
