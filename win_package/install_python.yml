@@ -1,0 +1,44 @@
+
+---
+- name: Download and Install Python 3.14.0
+  hosts: windows
+  gather_facts: false
+
+  tasks:
+
+    # Step 1: Create C:\Temp directory
+    - name: Create temporary directory
+      ansible.windows.win_file:
+        path: C:\Temp
+        state: directory
+
+    # Step 2: Download Python installer
+    - name: Download Python 3.14.0 installer
+      ansible.windows.win_get_url:
+        url: https://www.python.org/ftp/python/3.14.0/python-3.14.0-amd64.exe
+        dest: C:\Temp\python-3.14.0-amd64.exe
+        force: false
+
+    # Step 3: Install Python
+    - name: Install Python 3.14.0
+      ansible.windows.win_package:
+        path: C:\Temp\python-3.14.0-amd64.exe
+        arguments: >-
+          /quiet
+          InstallAllUsers=1
+          PrependPath=1
+          Include_test=0
+          TargetDir="C:\Program Files\Python314"
+        state: present
+        creates_path: C:\Program Files\Python314\python.exe
+
+    # Step 4: Verify Python installation
+    - name: Verify Python installation
+      ansible.windows.win_command:
+        cmd: '"C:\Program Files\Python314\python.exe" --version'
+      register: python_version
+      changed_when: false
+
+    - name: Display Python installation result
+      ansible.builtin.debug:
+        msg: "Successfully installed {{ python_version.stdout | trim }}"
