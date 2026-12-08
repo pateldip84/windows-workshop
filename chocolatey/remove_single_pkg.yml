@@ -3,7 +3,7 @@
   hosts: windows
   gather_facts: false
   
-  Tasks:
+  tasks:
     - name: Uninstall a specific package version
       chocolatey.chocolatey.win_chocolatey:
         name: python3
