@@ -3,7 +3,7 @@
   hosts: windows
   gather_facts: false
   
-  Tasks:
+  tasks:
     - name: Install specific versions of packages sequentially
       chocolatey.chocolatey.win_chocolatey:
         name: python
