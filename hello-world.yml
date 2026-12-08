@@ -1,0 +1,8 @@
+---
+- name: Print Hello World on Windows
+  hosts: windows
+  gather_facts: false
+  tasks:
+    - name: Print message via Ansible debug
+      ansible.builtin.debug:
+        msg: "Hello World!"
