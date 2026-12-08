@@ -1,0 +1,20 @@
+---
+- name: Uninstall multiple packages of specific version using Chocolatey
+  hosts: windows
+  gather_facts: false
+  vars:
+    choco_packages:
+      - name: nodejs
+        version: 26.8.1
+      - name: python
+        version: 3.14.0
+  tasks:
+    - name: Remove Node.js and Python so an older version can be installed
+      chocolatey.chocolatey.win_chocolatey:
+        name: "{{ item }}"
+        state: absent
+      loop:
+        - nodejs
+        - nodejs.install
+        - python
+        - python3

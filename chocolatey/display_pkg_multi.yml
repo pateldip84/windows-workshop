@@ -1,0 +1,16 @@
+- name: Display packages 
+  hosts: windows
+  gather_facts: false
+  tasks:
+
+    - name: Check python version
+      ansible.windows.win_command: python --version
+      register: check_python_version
+
+    - name: Check nodejs version
+      ansible.windows.win_command: node --version
+      register: check_node_version
+
+    - name: Show installed versions
+      ansible.builtin.debug:
+        msg: Python version is {{ check_python_version.stdout_lines[0] }} and Node.js version is {{ check_node_version.stdout_lines[0] }}

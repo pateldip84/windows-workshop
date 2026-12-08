@@ -1,0 +1,11 @@
+---
+- name: Uninstall single package of specific version using Chocolatey
+  hosts: windows
+  gather_facts: false
+  
+  Tasks:
+    - name: Uninstall a specific package version
+      chocolatey.chocolatey.win_chocolatey:
+        name: python3
+        version: "3.11.4"
+        state: absent

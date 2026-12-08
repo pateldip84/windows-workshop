@@ -1,0 +1,12 @@
+- name: Display package 
+  hosts: windows
+  gather_facts: false
+  tasks:
+
+    - name: Check python version
+      ansible.windows.win_command: python --version
+      register: check_python_version
+
+    - name: Show installed versions
+      ansible.builtin.debug:
+        msg: Python version is {{ check_python_version.stdout_lines[0] }}

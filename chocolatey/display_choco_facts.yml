@@ -1,0 +1,10 @@
+- name: Gather and Display Chocolatey facts
+  hosts: windows
+  gather_facts: false
+  tasks:
+    - name: Gather facts from Chocolatey
+      chocolatey.chocolatey.win_chocolatey_facts:
+
+    - name: Display the gathered facts
+      ansible.builtin.debug:
+        var: ansible_chocolatey

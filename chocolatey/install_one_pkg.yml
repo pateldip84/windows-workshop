@@ -1,0 +1,20 @@
+---
+- name: Install single package of specific version using Chocolatey
+  hosts: windows
+  gather_facts: false
+  
+  Tasks:
+    - name: Install specific versions of packages sequentially
+      chocolatey.chocolatey.win_chocolatey:
+        name: python
+        version: 3.11.4
+        force: true
+
+    - name: Check python version
+      ansible.windows.win_command: python --version
+      register: check_python_version
+
+    - name: Show installed versions
+      ansible.builtin.debug:
+        msg: Python version is {{ check_python_version.stdout_lines[0] }}
+        
