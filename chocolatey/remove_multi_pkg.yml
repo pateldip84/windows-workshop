@@ -18,3 +18,4 @@
         - nodejs.install
         - python
         - python3
+        - python314
