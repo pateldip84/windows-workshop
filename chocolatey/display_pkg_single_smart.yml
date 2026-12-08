@@ -1,0 +1,36 @@
+
+---
+- name: Check Python installation on Windows
+  hosts: windows
+  gather_facts: false
+
+  tasks:
+
+    - name: Check if Python is installed
+      ansible.windows.win_powershell:
+        script: |
+          $python = Get-Command python -ErrorAction SilentlyContinue
+
+          if ($python) {
+              python --version
+              $Ansible.Result = @{
+                  installed = $true
+                  version = (python --version 2>&1 | Out-String).Trim()
+              }
+          }
+          else {
+              $Ansible.Result = @{
+                  installed = $false
+                  version = $null
+              }
+          }
+      register: python_check
+
+    - name: Display Python installation status
+      ansible.builtin.debug:
+        msg: >-
+          {% if python_check.result.installed %}
+          Python is installed. Version: {{ python_check.result.version }}
+          {% else %}
+          Python is NOT installed on this Windows host.
+          {% endif %}

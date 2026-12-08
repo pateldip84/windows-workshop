@@ -1,0 +1,66 @@
+
+---
+- name: Check Python installations on Windows
+  hosts: windows
+  gather_facts: false
+
+  tasks:
+
+    - name: Discover installed Python versions
+      ansible.windows.win_powershell:
+        script: |
+          $versions = @()
+
+          # Check Python Launcher for installed versions
+          $pyLauncher = Get-Command py -ErrorAction SilentlyContinue
+
+          if ($pyLauncher) {
+              $output = & py -0p 2>$null
+
+              foreach ($line in $output) {
+                  if ($line -match '^\s*(-V:\S+|\d+\.\d+)\s+(.+)$') {
+                      $versions += [PSCustomObject]@{
+                          Version = $matches[1]
+                          Path = $matches[2].Trim()
+                      }
+                  }
+              }
+          }
+
+          # Fallback: Check Python available in PATH
+          $pythonCommand = Get-Command python -ErrorAction SilentlyContinue
+
+          if ($pythonCommand) {
+              $pythonPath = $pythonCommand.Source
+              $pythonVersion = (& $pythonPath --version 2>&1 | Out-String).Trim()
+
+              if (-not ($versions | Where-Object { $_.Path -eq $pythonPath })) {
+                  $versions += [PSCustomObject]@{
+                      Version = $pythonVersion
+                      Path = $pythonPath
+                  }
+              }
+          }
+
+          $Ansible.Result = @{
+              Installed = ($versions.Count -gt 0)
+              Count = $versions.Count
+              Versions = @($versions)
+          }
+
+      register: python_check
+
+    - name: Display Python installation results
+      ansible.builtin.debug:
+        msg: |
+          {% if python_check.result.Installed %}
+          Python is installed.
+          Total installations found: {{ python_check.result.Count }}
+
+          {% for item in python_check.result.Versions %}
+          Version: {{ item.Version }}
+          Path: {{ item.Path }}
+          {% endfor %}
+          {% else %}
+          Python is NOT installed on this Windows host.
+          {% endif %}
