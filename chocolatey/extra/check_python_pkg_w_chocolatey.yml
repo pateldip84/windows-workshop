@@ -1,7 +1,7 @@
 ---
 - name: Check whether Python is installed using Chocolatey
   hosts: windows
-  gather_facts: false
+  gather_facts: true
 
   tasks:
 
