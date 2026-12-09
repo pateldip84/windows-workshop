@@ -1,4 +1,3 @@
-
 ---
 - name: Discover Python versions using Chocolatey
   hosts: windows
