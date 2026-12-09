@@ -1,3 +1,4 @@
+---
 - name: Display packages 
   hosts: windows
   gather_facts: false
